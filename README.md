@@ -19,7 +19,7 @@ HTML・CSS・JavaScriptのみで制作しました。
 画像の二次利用・転載はご遠慮ください。
 
 
-##画面構成図
+## 画面構成図
 miyajima_lp_index.html（TOP）
 ├── miyajima_lp_play.html          ── 見る（観光スポットの紹介）
 ├── miyajima_lp_food.html          ── 食べる（宮島名物紹介）
