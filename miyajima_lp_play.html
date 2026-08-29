@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見る | 宮島 ×1人旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #F59E0B;
+    --gold-light: #FDE68A;
+    --gold-deep: #D97706;
+    --navy: #1E3A5F;
+    --cream: #FFFBEB;
+    --white: #FFFFFF;
+    --text: #1a1a1a;
+    --text-muted: #6B7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== FADE-UP ===== */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,251,235,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245,158,11,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--navy);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    position: relative;
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold-deep); }
+  .nav-links a:hover::after { width: 100%; }
+  /* 現在のページのリンクに下線 */
+  .nav-links a.current::after { width: 100%; }
+
+  /* ===== HERO SLIDER ===== */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    margin-top: 60px;
+  }
+  /* 1枚固定ヒーロー — ロード時にフェードイン */
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-color: #2E7D9A; /* 画像が入るまでの背景色 */
+    /* ↓ 画像を入れるときはここに書く */
+    background-image:url('./image/itsukushima.JPG'); 
+    opacity: 0;
+    transition: opacity 2.5s ease;
+  }
+  .hero-bg.loaded { opacity: 1; }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.5) 100%);
+  }
+  .hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+    padding: 0 5%;
+  }
+  .hero-eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.2rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .hero-title span { color: var(--gold-light); }
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    opacity: 0.9;
+    letter-spacing: 0.05em;
+  }
+  /* スライダーなし（miru.html は1枚固定） */
+
+  /* ===== SECTION SHARED ===== */
+  section { padding: 80px 5%; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ===== SPOT CARDS ===== */
+  #spots { background: var(--white); }
+
+  .spot-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .spot-card {
+    background: var(--cream);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: box-shadow 0.2s, transform 0.2s;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.2s, box-shadow 0.2s;
+  }
+  .spot-card.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .spot-card:hover {
+    box-shadow: 0 8px 28px rgba(245,158,11,0.2);
+    transform: translateY(-4px);
+  }
+  .spot-card-photo {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9CA3AF;
+    font-size: 0.8rem;
+    overflow: hidden;
+  }
+  .spot-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .spot-card-body { padding: 1.2rem 1.4rem; }
+  .spot-card-num {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 28px;
+    margin-bottom: 0.6rem;
+  }
+  .spot-card-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.2rem;
+  }
+  .spot-card-en {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+  .spot-card-text {
+    font-size: 0.82rem;
+    color: #4B5563;
+    line-height: 1.75;
+  }
+
+  /* ===== MAP SECTION ===== */
+  #map-section { background: var(--cream); text-align: center; }
+
+  /* 地図：border-radiusをwrapperに持たせてoverflow:hiddenで余白なし */
+  .map-wrapper {
+    position: relative;
+    display: inline-block;
+    max-width: 700px;
+    width: 100%;
+    border-radius: 16px;
+    overflow: hidden;             /* ← これで画像の角が丸くなり余白なし */
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .map-wrapper img {
+    width: 100%;
+    display: block;               /* ← displayだけでOK。border-radiusはwrapper側 */
+  }
+  /* 地図が入るまでのプレースホルダー */
+  .map-placeholder {
+    width: 100%;
+    height: 400px;
+    background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9CA3AF;
+    font-size: 0.9rem;
+  }
+
+  /* ===== MAP PIN (パルスアニメーション) ===== */
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+  }
+  /* パルス（外側に広がる波） */
+  .map-pin::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: rgba(220, 38, 38, 0.4);
+    animation: pulse 2s ease-out infinite;
+  }
+  /* 赤い丸（本体） */
+  .map-pin-dot {
+    position: relative;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: #DC2626;
+    border: 2px solid white;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    z-index: 1;
+  }
+  /* スポット名ラベル */
+  .map-pin-label {
+    position: absolute;
+    top: -28px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--navy);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 500;
+    white-space: nowrap;
+    padding: 3px 8px;
+    border-radius: 999px;
+    letter-spacing: 0.04em;
+    pointer-events: none;
+  }
+  .map-pin-label::after {
+    content: '';
+    position: absolute;
+    top: 100%; left: 50%;
+    transform: translateX(-50%);
+    border: 4px solid transparent;
+    border-top-color: var(--navy);
+  }
+
+  @keyframes pulse {
+    0%   { transform: translate(-50%,-50%) scale(1); opacity: 0.8; }
+    100% { transform: translate(-50%,-50%) scale(3); opacity: 0; }
+  }
+
+  /* ピンのアニメーションをずらして自然に見せる */
+  .map-pin:nth-child(2)::before { animation-delay: 0.4s; }
+  .map-pin:nth-child(3)::before { animation-delay: 0.8s; }
+  .map-pin:nth-child(4)::before { animation-delay: 1.2s; }
+  .map-pin:nth-child(5)::before { animation-delay: 1.6s; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== SCROLL TOP ===== */
+  #back-top {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.4);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 200;
+  }
+  #back-top.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    nav { padding: 0 4%; }
+    .nav-links { gap: 1.2rem; }
+    section { padding: 60px 4%; }
+    .spot-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up, .spot-card { transition: none !important; opacity: 1 !important; transform: none !important; }
+    .hero-slide { transition: none !important; }
+    .map-pin::before { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="miyajima_lp_index.html">宮島 ×1人旅</a>
+  <ul class="nav-links">
+    <li><a href="miyajima_lp_index.html">TOP</a></li>
+    <li><a href="miyajima_lp_play.html" class="current">見る</a></li>
+    <li><a href="miyajima_lp_food.html">食べる</a></li>
+    <li><a href="miyajima_lp_modelcourse.html">モデルコース</a></li>
+  </ul>
+</nav>
+
+<!-- HERO（1枚固定・フェードイン） -->
+
+<section class="hero" id="hero">
+  <!--
+    画像を入れるときは hero-bg の style に追加してください
+    例: style="background-image: url('./image/miru_hero.jpg')"
+  -->
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Sightseeing Spots</p>
+    <h1 class="hero-title"><span>宮島で</span><br>「見る」。</h1>
+    <p class="hero-sub">歴史と自然が息づく、絶景スポットへ。</p>
+  </div>
+</section>
+
+<!-- SVG WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#FFFBEB;margin-top:-1px">
+  <path d="M0,30 C360,60 1080,0 1440,30 L1440,0 L0,0 Z" fill="#ffffff"/>
+</svg>
+
+<!-- SPOT CARDS -->
+<section id="spots">
+  <p class="section-label fade-up">Sightseeing</p>
+  <h2 class="section-title fade-up">観光スポット</h2>
+  <div class="spot-grid" id="spot-grid"></div>
+</section>
+
+<!-- MAP -->
+<section id="map-section">
+  <p class="section-label fade-up">Map</p>
+  <h2 class="section-title fade-up">マップ</h2>
+  <div class="map-wrapper">
+    <!--
+      地図画像を入れるときは下の map-placeholder を削除して
+      <img src="./image/map.jpg" alt="宮島マップ"> に置き換えてください
+    -->
+    <div class="map-placeholder">
+      <img src="./image/miyajimamap.png" alt="宮島マップ">
+    </div>
+
+    <!-- ピンの位置は top・left を % で調整してください -->
+    <div class="map-pin" style="top: 74%; left: 55%">
+      <div class="map-pin-label">厳島神社</div>
+      <div class="map-pin-dot"></div>
+    </div>
+    <div class="map-pin" style="top: 90%; left: 70%">
+      <div class="map-pin-label">弥山</div>
+      <div class="map-pin-dot"></div>
+    </div>
+    <div class="map-pin" style="top: 53%; left: 63%">
+      <div class="map-pin-label">表参道商店街</div>
+      <div class="map-pin-dot"></div>
+    </div>
+    <div class="map-pin" style="top: 78%; left: 69%">
+      <div class="map-pin-label">紅葉谷公園</div>
+      <div class="map-pin-dot"></div>
+    </div>
+    <div class="map-pin" style="top: 73%; left: 39%">
+      <div class="map-pin-label">みやじマリン</div>
+      <div class="map-pin-dot"></div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Copyright &copy; 2026 宮島 ×1人旅　All Rights Reserved.</p>
+</footer>
+
+<button id="back-top" aria-label="ページトップへ戻る">↑</button>
+
+<script>
+// ============================
+// 1. スポットデータ
+// ============================
+// img にパスを入れると画像が表示されます
+const SPOTS = [
+  {
+    title: '厳島神社',
+    en: 'Itsukushima-Temple',
+    text: '今から約1500年前に創建され、平清盛の時代に今の社殿となった。赤い社殿が海に浮かぶ神殿のように見える。潮が引ければ干潮と満潮の両方を見ることができて、干潮には鳥居をくぐることができる。',
+    img: './image/itsukushima.jpg'   // 例: './image/itsukushima.jpg'
+  },
+  {
+    title: '弥山',
+    en: 'Misen',
+    text: '宮島のシンボルともいえる標高535mの山。ロープウェイで頂上近くまで行けるほか、登山道を歩いて登ることもできる。頂上からは瀬戸内海の絶景が広がる。',
+    img: './image/misen.jpg'
+  },
+  {
+    title: '表参道商店街',
+    en: 'Omotesando-street',
+    text: '宮島の玄関口とも言える商店街。もみじ饅頭・あなごめし・焼き牡蠣など宮島グルメが並ぶ。試食をしながらのんびり散策するのがおすすめ。',
+    img: './image/omotesandodori.jpg'
+  },
+  {
+    title: '紅葉谷公園',
+    en: 'Momijidani-park',
+    text: '弥山の麓に広がる公園。秋には約200本のモミジが真っ赤に染まり、絶景が広がる。春の新緑も美しく、四季を通じて楽しめるスポット。',
+    img: './image/momijidani.jpg'
+  },
+  {
+    title: 'みやじマリン 宮島水族館',
+    en: 'Miyajima-aquarium',
+    text: '瀬戸内海の生き物を中心に展示する水族館。カキの養殖や瀬戸内の自然をテーマにした展示が充実。子どもから大人まで楽しめる。',
+    img: './image/aquarium.jpg'
+  }
+];
+
+// ============================
+// 2. スポットカード描画
+// ============================
+function renderSpots() {
+  const grid = document.getElementById('spot-grid');
+  SPOTS.forEach((spot, i) => {
+    const photoHtml = spot.img
+      ? `<img src="${spot.img}" alt="${spot.title}">`
+      : '写真';
+
+    const card = document.createElement('div');
+    card.className = 'spot-card';
+    card.style.transitionDelay = `${i * 0.1}s`;
+    card.innerHTML = `
+      <div class="spot-card-photo">${photoHtml}</div>
+      <div class="spot-card-body">
+        <div class="spot-card-num">${i + 1}</div>
+        <div class="spot-card-title">${spot.title}</div>
+        <div class="spot-card-en">${spot.en}</div>
+        <p class="spot-card-text">${spot.text}</p>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  // カード表示アニメーション
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        cardObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.spot-card').forEach(card => cardObserver.observe(card));
+}
+
+renderSpots();
+
+// ============================
+// 3. HERO フェードイン（1枚固定）
+// ============================
+document.querySelectorAll('.hero-content *').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = `opacity 0.7s ease ${0.4 + i * 0.15}s, transform 0.7s ease ${0.4 + i * 0.15}s`;
+});
+
+setTimeout(() => {
+  document.getElementById('hero-bg').classList.add('loaded');
+  document.querySelectorAll('.hero-content *').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}, 100);
+
+// ============================
+// 5. SCROLL REVEAL
+// ============================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ============================
+// 6. BACK TO TOP
+// ============================
+const backTop = document.getElementById('back-top');
+window.addEventListener('scroll', () => { backTop.classList.toggle('show', window.scrollY > 400); });
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>

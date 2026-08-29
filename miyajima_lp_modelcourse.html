@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宮島 ×1人旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #F59E0B;
+    --gold-light: #FDE68A;
+    --gold-deep: #D97706;
+    --navy: #1E3A5F;
+    --navy-light: #2E5080;
+    --cream: #FFFBEB;
+    --white: #FFFFFF;
+    --text: #1a1a1a;
+    --text-muted: #6B7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== FADE-IN ON LOAD ===== */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,251,235,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245,158,11,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--navy);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    position: relative;
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold-deep); }
+  .nav-links a:hover::after { width: 100%; }
+
+  /* ===== HERO SLIDER ===== */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    margin-top: 60px;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-color: #2E7D9A;
+    background-image: url('./image/misen.jpg');/* background-image: url('./image/modelcourse_hero.jpg'); */
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .hero-bg.loaded { opacity: 1; }
+
+  .slide-1 { background-color: #2E7D9A; }
+  .slide-2 { background-color: #D97706; }
+  .slide-3 { background-color: #065F46; }
+  .slide-4 { background-color: #4B5563; }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.5) 100%);
+  }
+  .hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+    padding: 0 5%;
+  }
+  .hero-eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.2rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .hero-title span { color: var(--gold-light); }
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    opacity: 0.9;
+    letter-spacing: 0.05em;
+  }
+
+  
+
+  /* ===== SECTION SHARED ===== */
+  section { padding: 80px 5%; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+  }
+
+  /* ===== WAVE DIVIDER ===== */
+  .wave {
+    display: block;
+    width: 100%;
+    height: 60px;
+    background: var(--cream);
+  }
+  .wave-gold { background: transparent; }
+
+  /* ===== PLAN SECTION ===== */
+  #model-course {
+    background: var(--white);
+    text-align: center;
+  }
+  #model-course .section-title { margin-bottom: 2rem; }
+
+  .plan-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 3rem;
+    flex-wrap: wrap;
+  }
+  .plan-tab {
+    padding: 0.6rem 2rem;
+    border-radius: 999px;
+    border: 2px solid var(--gold);
+    background: transparent;
+    color: var(--gold-deep);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s;
+    letter-spacing: 0.05em;
+  }
+  .plan-tab:hover {
+    background: var(--gold-light);
+    border-color: var(--gold-deep);
+  }
+  .plan-tab.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--white);
+    box-shadow: 0 4px 14px rgba(245,158,11,0.4);
+  }
+
+  /* Plan description badge */
+  .plan-description {
+    display: none;
+    max-width: 620px;
+    margin: 0 auto 3rem;
+    padding: 1.2rem 2rem;
+    background: linear-gradient(135deg, var(--gold-light), #FEF3C7);
+    border-left: 4px solid var(--gold-deep);
+    border-radius: 0 12px 12px 0;
+    text-align: left;
+  }
+  .plan-description.active { display: block; }
+  .plan-description .plan-name {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.4rem;
+  }
+  .plan-description .plan-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .timeline {
+    max-width: 720px;
+    margin: 0 auto;
+    position: relative;
+    text-align: left;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 28px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--gold), var(--gold-light));
+  }
+
+  .tl-item {
+    display: flex;
+    gap: 1.5rem;
+    margin-bottom: 1.5rem;
+    position: relative;
+    opacity: 0;
+    transform: translateX(-24px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+  }
+  .tl-item.revealed {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  .tl-marker {
+    flex-shrink: 0;
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    background: var(--gold);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: 700;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 4px 12px rgba(245,158,11,0.35);
+  }
+  .tl-marker.start-marker { background: var(--navy); font-size: 0.65rem; }
+  .tl-marker.end-marker { background: var(--navy); font-size: 0.65rem; }
+  .tl-marker .marker-num { font-size: 1.1rem; font-weight: 700; }
+  .tl-marker .marker-label { font-size: 0.55rem; letter-spacing: 0.05em; }
+
+  .tl-card {
+    flex: 1;
+    background: var(--cream);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    padding: 1.4rem 1.6rem;
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    transition: box-shadow 0.2s, transform 0.2s;
+    margin-bottom: 0;
+  }
+  .tl-card:hover {
+    box-shadow: 0 8px 28px rgba(245,158,11,0.18);
+    transform: translateY(-2px);
+  }
+  .tl-card-content { flex: 1; }
+  .tl-card-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.2rem;
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    flex-wrap: wrap;
+  }
+  .tl-card-title .en {
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 300;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+  }
+  .tl-card-text {
+    font-size: 0.82rem;
+    color: #4B5563;
+    line-height: 1.75;
+    margin-top: 0.5rem;
+  }
+  .tl-photo {
+    width: 120px; height: auto;
+    background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9CA3AF;
+    font-size: 0.7rem;
+    letter-spacing: 0.05em;
+    overflow: hidden;
+  }
+
+  /* Transport connector */
+  .tl-connector {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.5rem 0 0.5rem 80px;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+  .tl-connector .icon { font-size: 1rem; }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== SCROLL TOP ===== */
+  #back-top {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.4);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 200;
+  }
+  #back-top.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    nav { padding: 0 4%; }
+    .nav-links { gap: 1.2rem; }
+    .tl-photo { display: none; }
+    .tl-connector { padding-left: 68px; }
+    section { padding: 60px 4%; }
+    .timeline::before { left: 24px; }
+    .tl-marker { width: 48px; height: 48px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up, .tl-item { transition: none !important; opacity: 1 !important; transform: none !important; }
+    .hero-slide { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="miyajima_lp_index.html">宮島 ×1人旅</a>
+  <ul class="nav-links">
+    <li><a href="miyajima_lp_index.html">TOP</a></li>
+    <li><a href="miyajima_lp_play.html" class="current">見る</a></li>
+    <li><a href="miyajima_lp_food.html">食べる</a></li>
+    <li><a href="miyajima_lp_modelcourse.html">モデルコース</a></li>
+  </ul>
+</nav>
+
+<!-- HERO SLIDER -->
+<section class="hero" id="hero">
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Solo Travel Guide</p>
+    <h1 class="hero-title"><span>「わたし」のための</span><br>宮島一人旅。</h1>
+    <p class="hero-sub">世界遺産の島を、じっくり一人で味わう。</p>
+  </div>
+</section>
+
+<!-- SVG WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#FFFBEB;margin-top:-1px">
+  <path d="M0,30 C360,60 1080,0 1440,30 L1440,0 L0,0 Z" fill="#ffffff"/>
+</svg>
+
+<!-- MODEL COURSE SECTION -->
+<section id="model-course">
+  <p class="section-label fade-up">Model Course</p>
+  <h2 class="section-title fade-up">モデルコース</h2>
+  <p class="fade-up" style="color:var(--text-muted);margin:0.8rem 0 2.4rem;font-size:0.9rem;">あなたのスタイルに合わせて、3つのプランを用意しました。</p>
+
+  <div class="plan-tabs" role="tablist">
+    <button class="plan-tab active" role="tab" aria-selected="true" data-plan="A">プラン A</button>
+    <button class="plan-tab" role="tab" aria-selected="false" data-plan="B">プラン B</button>
+    <button class="plan-tab" role="tab" aria-selected="false" data-plan="C">プラン C</button>
+  </div>
+
+  <!-- Plan descriptions -->
+  <div class="plan-description active" data-desc="A">
+    <div class="plan-name">🥾 宮島満喫コース</div>
+    <div class="plan-sub">体力に自信がある人におすすめ。弥山ハイキングから厳島神社まで、宮島のすべてを一日で体験します。</div>
+  </div>
+  <div class="plan-description" data-desc="B">
+    <div class="plan-name">🚡 らくらく観光コース</div>
+    <div class="plan-sub">ロープウェイ中心のゆったりプラン。絶景を楽しみながら、無理なく宮島の主要スポットを巡ります。</div>
+  </div>
+  <div class="plan-description" data-desc="C">
+    <div class="plan-name">🍽️ グルメ＆散策コース</div>
+    <div class="plan-sub">表参道商店街を中心に、宮島の食と文化をゆっくり楽しむプラン。歩き疲れ知らずの半日コース。</div>
+  </div>
+
+  <!-- タイムラインはJSが描画 -->
+  <div id="timeline-container"></div>
+
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Copyright &copy; 2026 宮島 ×1人旅　All Rights Reserved.</p>
+</footer>
+
+<!-- SCROLL TO TOP -->
+<button id="back-top" aria-label="ページトップへ戻る">↑</button>
+
+<script>
+// ============================
+// 1. HERO SLIDER (10秒ごと切替)
+// ============================
+
+// 1. HERO フェードイン（1枚固定）
+document.querySelectorAll('.hero-content *').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = `opacity 0.7s ease ${0.4 + i * 0.15}s, transform 0.7s ease ${0.4 + i * 0.15}s`;
+});
+
+setTimeout(() => {
+  document.getElementById('hero-bg').classList.add('loaded');
+  document.querySelectorAll('.hero-content *').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}, 100);
+
+// ============================
+// 2. スポットデータ & プランタブ
+// ============================
+
+// ── スポットマスター ──
+// 画像を追加したいときは img: 'image/ファイル名' と書くだけでOK
+const SPOTS = {
+  start: {
+    title: '宮島口駅から出発',
+    en: 'Miyajimaguchi',
+    text: '広電「宮島口駅」からスタート！<br>船のチケットを購入して、宮島へ。',
+    img: './image/miyajimaship.JPG',
+    after: { icon: '⛴', label: '船 約10分' }
+  },
+  miyajima: {
+    title: '宮島上陸',
+    en: 'Miyajima',
+    text: '宮島港に着くと、鹿がお出迎え。<br>のどかな島の空気を感じながら上陸。',
+    img: './image/miyajimadeer.JPG',
+    after: { icon: '🚡', label: 'ロープウェイ 約30分 / 徒歩 約30分' }
+  },
+  misen_hike: {
+
+    title: '弥山',
+    en: 'Misen',
+    text: '弥山ロープウェイに乗って、頂上へ！<br>駅から頂上までは軽いハイキング。<br>頂上からは広島湾が一望できる。',
+    img: './image/misen1.JPG',
+    after: { icon: '🚡', label: 'ロープウェイ 約30分 / 徒歩 約30分' }
+  },
+  misen_ropeway: {
+    title: '弥山展望台',
+    en: 'Misen Observatory',
+    text: 'ロープウェイで頂上近くまで一気に上昇。<br>展望台から瀬戸内海の絶景を堪能しよう。<br>ハイキングなしで絶景が楽しめるのがこのプランの魅力！',
+    img: './image/misen.jpg',
+    after: { icon: '🚡', label: 'ロープウェイ 約30分' }
+  },
+  lunch_anago: {
+    title: '宮島ランチ',
+    en: 'Miyajima Lunch',
+    text: '商店街をブラブラしながらごはん探し。<br>宮島名物「あなごめし」をおすすめしたい。<br>ふっくらと焼いたアナゴに、秘伝のタレをつけてさあ召し上がれ。',
+    img: './image/anagomeshi.JPG',
+    after: { icon: '🚶', label: '徒歩 約5分' }
+  },
+  lunch_kakifry: {
+    title: '牡蠣ランチ',
+    en: 'Oyster Lunch',
+    text: '宮島名物の牡蠣を思う存分！<br>焼き牡蠣・カキフライ・カキ丼など、地元の食堂でいただこう。',
+    img: './image/oyster.jpg',
+    after: { icon: '🚶', label: '徒歩 約5分' }
+  },
+  lunch_cafe: {
+    title: 'ランチ＆カフェ',
+    en: 'Lunch & Café',
+    text: '海を眺めながら牡蠣料理やあなごめしを。<br>島のカフェでゆっくり休憩も良し。',
+    img: './image/miyajimacafe.jpg',
+    after: { icon: '🚶', label: '徒歩 約10分' }
+  },
+  itsukushima: {
+    title: '厳島神社',
+    en: 'Itsukushima Shrine',
+    text: '今から約1500年前に創建され、平清盛の時代に今の社殿となった。<br>赤い社殿が海に浮かぶ神殿のように見える。<br>潮が引ければ干潮と満潮の両方を見ることができて、干潮には鳥居をくぐることができる。',
+    img: './image/itsukushimatori.JPG',
+    after: { icon: '🚶', label: '徒歩 約5分' }
+  },
+  omotesando: {
+    title: '表参道商店街',
+    en: 'Omotesando',
+    text: 'まずは商店街を端から端まで散策。<br>試食しながら宮島グルメを探検しよう。<br>もみじ饅頭の食べ比べも楽しい。',
+    img: './image/omotesandodori.jpg',
+    after: { icon: '🚶', label: '徒歩 約3分' }
+  },
+  pagoda: {
+    title: '豊国神社',
+    en: 'Pagoda & Toyokuni Shrine',
+    text: '商店街の奥にひっそりと立つ五重塔と豊国神社。<br>意外と穴場で、静かに参拝できるスポット。',
+    img: './image/toyokunitemple.JPG',
+    after: { icon: '🚶', label: '徒歩 約5分' }
+  },
+  souvenir: {
+    title: 'お土産',
+    en: 'Souvenir',
+    text: '表参道商店街でお土産タイム！<br>おすすめは岩村もみじ屋さんの「もみじ饅頭」。<br>店頭で作りたての「もみじ饅頭」も販売！<br>自分へのご褒美にいかが？',
+    img: './image/momiji.JPG',
+    after: { icon: '⛴', label: '船 約10分' }
+  },
+  goal: {
+    title: '宮島口駅へ',
+    en: 'Miyajimaguchi Station',
+    text: 'さあ市内に戻ろう！思い出いっぱいの宮島旅、お疲れさまでした。',
+    img: './image/miyajimaguchi.JPG',
+    after: null
+  }
+};
+
+// ── プランマスター（スポットIDの配列だけ管理）──
+const PLANS = {
+  A: ['start', 'miyajima', 'misen_hike', 'lunch_anago', 'itsukushima', 'souvenir', 'goal'],
+  B: ['start', 'miyajima', 'misen_ropeway', 'itsukushima', 'lunch_cafe', 'goal'],
+  C: ['start', 'omotesando', 'lunch_kakifry', 'itsukushima', 'pagoda', 'souvenir', 'goal']
+};
+
+// ── タイムラインHTML生成 ──
+function buildTimeline(planKey) {
+  const spotIds = PLANS[planKey];
+  let num = 0;
+  let html = '<div class="timeline">';
+
+  spotIds.forEach((id, idx) => {
+    const spot = SPOTS[id];
+    const isStart = idx === 0;
+    const isGoal  = idx === spotIds.length - 1;
+
+    // マーカー
+    let markerHtml;
+    if (isStart) {
+      markerHtml = `<div class="tl-marker start-marker"><span class="marker-label">START</span></div>`;
+    } else if (isGoal) {
+      markerHtml = `<div class="tl-marker end-marker"><span class="marker-label">GOAL</span></div>`;
+    } else {
+      num++;
+      markerHtml = `<div class="tl-marker"><span class="marker-num">${num}</span></div>`;
+    }
+
+    // 写真エリア（imgがあれば画像、なければプレースホルダー）
+    const photoHtml = spot.img
+      ? `<div class="tl-photo"><img src="${spot.img}" alt="${spot.title}" style="width:100%;height:100%;object-fit:cover;border-radius:8px"></div>`
+      : `<div class="tl-photo">写真</div>`;
+
+    html += `
+      <div class="tl-item">
+        ${markerHtml}
+        <div class="tl-card">
+          <div class="tl-card-content">
+            <div class="tl-card-title">${spot.title} <span class="en">${spot.en}</span></div>
+            <p class="tl-card-text">${spot.text}</p>
+          </div>
+          ${isGoal ? '' : photoHtml}
+        </div>
+      </div>`;
+
+    // コネクター（最後のスポット以外）
+    if (spot.after && !isGoal) {
+      html += `<div class="tl-connector"><span class="icon">${spot.after.icon}</span> ${spot.after.label}</div>`;
+    }
+  });
+
+  html += '</div>';
+  return html;
+}
+
+// ── タイムライン描画 & アニメーション ──
+function renderPlan(planKey) {
+  const container = document.getElementById('timeline-container');
+  container.innerHTML = buildTimeline(planKey);
+
+  container.querySelectorAll('.tl-item').forEach((item, i) => {
+    item.style.transitionDelay = `${i * 0.07}s`;
+    setTimeout(() => item.classList.add('revealed'), 80 * i);
+  });
+}
+
+// ── タブ切替 ──
+const tabs = document.querySelectorAll('.plan-tab');
+const descs = document.querySelectorAll('.plan-description');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const plan = tab.dataset.plan;
+
+    tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+    tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
+
+    descs.forEach(d => d.classList.remove('active'));
+    document.querySelector(`.plan-description[data-desc="${plan}"]`).classList.add('active');
+
+    renderPlan(plan);
+  });
+});
+
+// 初期表示（プランA）
+renderPlan('A');
+
+// ============================
+// 3. FADE-UP ON LOAD (hero section)
+// ============================
+window.addEventListener('load', () => {
+  document.querySelectorAll('.hero-content *').forEach((el, i) => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(20px)';
+    el.style.transition = `opacity 0.7s ease ${0.3 + i * 0.15}s, transform 0.7s ease ${0.3 + i * 0.15}s`;
+    setTimeout(() => {
+      el.style.opacity = '1';
+      el.style.transform = 'translateY(0)';
+    }, 50);
+  });
+});
+
+// ============================
+// 4. SCROLL REVEAL (fade-up + timeline)
+// ============================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ============================
+// 5. BACK TO TOP BUTTON
+// ============================
+const backTop = document.getElementById('back-top');
+window.addEventListener('scroll', () => {
+  backTop.classList.toggle('show', window.scrollY > 400);
+});
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>

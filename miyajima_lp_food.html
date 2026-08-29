@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>食べる | 宮島 ×1人旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #F59E0B;
+    --gold-light: #FDE68A;
+    --gold-deep: #D97706;
+    --navy: #1E3A5F;
+    --cream: #FFFBEB;
+    --white: #FFFFFF;
+    --text: #1a1a1a;
+    --text-muted: #6B7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== FADE-UP ===== */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,251,235,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245,158,11,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--navy);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    position: relative;
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold-deep); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-links a.current::after { width: 100%; }
+
+  /* ===== HERO（1枚固定・フェードイン） ===== */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    margin-top: 60px;
+  }
+  .hero-bg {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-color: #7C3D0A;
+    /* ↓ 画像を入れるときはここに書く */
+    background-image:url('./image/anagomeshi.JPG');/* background-image: url('./image/taberu_hero.jpg'); */
+    opacity: 0;
+    transition: opacity 1.4s ease;
+  }
+  .hero-bg.loaded { opacity: 1; }
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.15) 0%, rgba(0,0,0,0.5) 100%);
+  }
+  .hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+    padding: 0 5%;
+  }
+  .hero-eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.2rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .hero-title span { color: var(--gold-light); }
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    opacity: 0.9;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== SECTION SHARED ===== */
+  section { padding: 80px 5%; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+  }
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ===== GOURMET CARDS ===== */
+  #gourmet { background: var(--white); }
+
+  .gourmet-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .gourmet-card {
+    background: var(--cream);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.2s;
+  }
+  .gourmet-card.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .gourmet-card:hover {
+    box-shadow: 0 8px 28px rgba(245,158,11,0.2);
+    transform: translateY(-4px);
+  }
+  .gourmet-card-photo {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9CA3AF;
+    font-size: 0.8rem;
+    overflow: hidden;
+  }
+  .gourmet-card-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gourmet-card-body { padding: 1.2rem 1.4rem; }
+  .gourmet-card-num {
+    display: inline-block;
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 28px;
+    margin-bottom: 0.6rem;
+  }
+  .gourmet-card-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.2rem;
+  }
+  .gourmet-card-en {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.8rem;
+  }
+  .gourmet-card-text {
+    font-size: 0.82rem;
+    color: #4B5563;
+    line-height: 1.75;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+
+  /* ===== SCROLL TOP ===== */
+  #back-top {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.4);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 200;
+  }
+  #back-top.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    nav { padding: 0 4%; }
+    .nav-links { gap: 1.2rem; }
+    section { padding: 60px 4%; }
+    .gourmet-grid { grid-template-columns: 1fr; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up, .gourmet-card { transition: none !important; opacity: 1 !important; transform: none !important; }
+    .hero-bg { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="miyajima_lp_index.html">宮島 ×1人旅</a>
+  <ul class="nav-links">
+    <li><a href="miyajima_lp_index.html">TOP</a></li>
+    <li><a href="miyajima_lp_play.html" class="current">見る</a></li>
+    <li><a href="miyajima_lp_food.html">食べる</a></li>
+    <li><a href="miyajima_lp_modelcourse.html">モデルコース</a></li>
+  </ul>
+</nav>
+
+<!-- HERO（1枚固定・フェードイン） -->
+<section class="hero" id="hero">
+  <!--
+    画像を入れるときは hero-bg の CSS コメント箇所に書いてください
+    background-image: url('./image/taberu_hero.jpg');
+  -->
+  <div class="hero-bg" id="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Gourmet</p>
+    <h1 class="hero-title"><span>宮島で</span><br>「食べる」。</h1>
+    <p class="hero-sub">島の恵みが詰まった、宮島名物を味わおう。</p>
+  </div>
+</section>
+
+<!-- SVG WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#FFFBEB;margin-top:-1px">
+  <path d="M0,30 C360,60 1080,0 1440,30 L1440,0 L0,0 Z" fill="#ffffff"/>
+</svg>
+
+<!-- GOURMET CARDS -->
+<section id="gourmet">
+  <p class="section-label fade-up">Gourmet</p>
+  <h2 class="section-title fade-up">宮島名物</h2>
+  <div class="gourmet-grid" id="gourmet-grid"></div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Copyright &copy; 2026 宮島 ×1人旅　All Rights Reserved.</p>
+</footer>
+
+<button id="back-top" aria-label="ページトップへ戻る">↑</button>
+
+<script>
+// ============================
+// 1. 名物データ
+// ============================
+// img にパスを入れると画像が表示されます
+// 例: img: './image/anagomeshi.jpg'
+const GOURMET = [
+  {
+    title: 'あなごめし',
+    en: 'Anago-meshi',
+    text: '宮島を代表する郷土料理。1901年に宮島口駅の駅弁として誕生した歴史ある一品。甘辛いタレを塗って焼き上げたふっくらアナゴを、秘伝のタレで炊いたご飯の上に敷き詰めた絶品。',
+    img: './image/anagomeshi.jpg'
+  },
+  {
+    title: '牡蠣',
+    en: 'Oyster',
+    text: '瀬戸内海の栄養豊富な海で育った宮島の牡蠣は、大粒で濃厚な味わいが特徴。焼き牡蠣・カキフライ・カキ丼など、さまざまなスタイルで楽しめる。旬は秋から春。',
+    img: './image/oyster.jpg'
+  },
+  {
+    title: 'もみじ饅頭',
+    en: 'Momiji-manju',
+    text: '紅葉の形をした宮島定番のお菓子。あんこ・クリーム・チョコなどバリエーション豊富。近年は衣をつけて揚げた「揚げもみじ」も大人気で、表参道商店街で食べ歩きできる。',
+    img: './image/momiji.jpg'
+  },
+  {
+    title: 'ぺったらぽったら',
+    en: 'Pettara-pottara',
+    text: '宮島独自のB級グルメ。もち米に醤油ベースのタレを塗り、牡蠣やあなごをのせて焼いた磯の香り漂う焼き餅。表参道商店街でできたてをほおばるのが宮島流。',
+    img: './image/pettara_pottara.png'
+  },
+  {
+    title: '牡蠣カレーパン',
+    en: 'Oyster Curry Bread',
+    text: 'ゴロッと大きな牡蠣が入った宮島の新名物。サクサクの揚げパンの中に、スパイシーなカレーと濃厚な牡蠣が絶妙にマッチ。食べ歩きにもぴったりの一品。',
+    img: './image/currypan.jpg'
+  }
+];
+
+// ============================
+// 2. カード描画
+// ============================
+function renderGourmet() {
+  const grid = document.getElementById('gourmet-grid');
+  GOURMET.forEach((item, i) => {
+    const photoHtml = item.img
+      ? `<img src="${item.img}" alt="${item.title}">`
+      : '写真';
+
+    const card = document.createElement('div');
+    card.className = 'gourmet-card';
+    card.style.transitionDelay = `${i * 0.1}s`;
+    card.innerHTML = `
+      <div class="gourmet-card-photo">${photoHtml}</div>
+      <div class="gourmet-card-body">
+        <div class="gourmet-card-num">${i + 1}</div>
+        <div class="gourmet-card-title">${item.title}</div>
+        <div class="gourmet-card-en">${item.en}</div>
+        <p class="gourmet-card-text">${item.text}</p>
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  const cardObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        cardObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.gourmet-card').forEach(card => cardObserver.observe(card));
+}
+
+renderGourmet();
+
+// ============================
+// 3. HERO フェードイン
+// ============================
+document.querySelectorAll('.hero-content *').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = `opacity 0.7s ease ${0.4 + i * 0.15}s, transform 0.7s ease ${0.4 + i * 0.15}s`;
+});
+
+setTimeout(() => {
+  document.getElementById('hero-bg').classList.add('loaded');
+  document.querySelectorAll('.hero-content *').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}, 100);
+
+// ============================
+// 4. SCROLL REVEAL
+// ============================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// ============================
+// 5. BACK TO TOP
+// ============================
+const backTop = document.getElementById('back-top');
+window.addEventListener('scroll', () => { backTop.classList.toggle('show', window.scrollY > 400); });
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>

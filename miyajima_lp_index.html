@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宮島 ×1人旅</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&family=Noto+Sans+JP:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #F59E0B;
+    --gold-light: #FDE68A;
+    --gold-deep: #D97706;
+    --navy: #1E3A5F;
+    --navy-light: #2E5080;
+    --cream: #FFFBEB;
+    --white: #FFFFFF;
+    --text: #1a1a1a;
+    --text-muted: #6B7280;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--cream);
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ===== FADE-UP ===== */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(32px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    background: rgba(255,251,235,0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245,158,11,0.2);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 5%;
+    height: 60px;
+  }
+  .nav-logo {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 0.05em;
+    text-decoration: none;
+  }
+  .nav-links {
+    display: flex;
+    gap: 2rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    font-size: 0.85rem;
+    color: var(--navy);
+    letter-spacing: 0.08em;
+    font-weight: 500;
+    position: relative;
+    padding-bottom: 2px;
+    transition: color 0.2s;
+  }
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0;
+    width: 0; height: 2px;
+    background: var(--gold);
+    transition: width 0.3s ease;
+  }
+  .nav-links a:hover { color: var(--gold-deep); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-links a.current::after { width: 100%; }
+
+  /* ===== HERO SLIDER ===== */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 560px;
+    overflow: hidden;
+    margin-top: 60px;
+  }
+  .hero-slide {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+  }
+  .hero-slide.active { opacity: 1; }
+  .slide-1 { background-color: #2E7D9A; }
+  .slide-2 { background-color: #D97706; }
+  .slide-3 { background-color: #065F46; }
+  .slide-4 { background-color: #4B5563; }
+
+  .hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.55) 100%);
+  }
+  .hero-content {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    color: var(--white);
+    padding: 0 5%;
+  }
+  .hero-eyebrow {
+    font-size: 0.8rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+    opacity: 0.85;
+  }
+  .hero-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(2.4rem, 7vw, 5rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: 0.05em;
+    margin-bottom: 1.2rem;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .hero-title span { color: var(--gold-light); }
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    opacity: 0.9;
+    letter-spacing: 0.05em;
+    margin-bottom: 2.4rem;
+  }
+  .hero-btn {
+    display: inline-block;
+    padding: 0.8rem 2.4rem;
+    border: 2px solid rgba(255,255,255,0.8);
+    border-radius: 999px;
+    color: white;
+    text-decoration: none;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    transition: background 0.25s, border-color 0.25s;
+  }
+  .hero-btn:hover {
+    background: var(--gold);
+    border-color: var(--gold);
+  }
+
+  .slider-dots {
+    position: absolute;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 10px;
+  }
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.4);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active { background: var(--gold); transform: scale(1.3); }
+  .slider-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    color: white;
+    font-size: 1.2rem;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+    backdrop-filter: blur(4px);
+    z-index: 10;
+  }
+  .slider-arrow:hover { background: rgba(245,158,11,0.5); }
+  .slider-arrow.prev { left: 24px; }
+  .slider-arrow.next { right: 24px; }
+
+  /* ===== SECTION SHARED ===== */
+  section { padding: 80px 5%; }
+  .section-label {
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--gold-deep);
+    font-weight: 500;
+    margin-bottom: 0.6rem;
+    text-align: center;
+  }
+  .section-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.3;
+    text-align: center;
+    margin-bottom: 2.5rem;
+  }
+
+  /* ===== ABOUT ===== */
+  #about {
+    background: var(--white);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  /* 背景画像を入れるときは background-image のコメントを外してください */
+  /* opacity で画像の濃さを調整できます（0=透明 〜 1=そのまま） */
+  #about::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:url('./image/itsukushimatori.JPG');
+    background-size: cover;
+    background-position: center;
+    opacity: 0.1;
+    z-index: 0;
+  }
+  #about > * { position: relative; z-index: 1; }
+  .about-body {
+    max-width: 640px;
+    margin: 0 auto;
+    font-size: 0.95rem;
+    line-height: 2;
+    color: #4B5563;
+  }
+  .about-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 2.5rem;
+    flex-wrap: wrap;
+  }
+  .stat {
+    text-align: center;
+  }
+  .stat-num {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--gold-deep);
+    line-height: 1;
+    margin-bottom: 0.3rem;
+  }
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== LINK CARDS ===== */
+  #contents { background: var(--cream); }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1.5rem;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+  .link-card {
+    display: block;
+    text-decoration: none;
+    background: var(--white);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 20px;
+    overflow: hidden;
+    transition: box-shadow 0.25s, transform 0.25s;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.5s ease, transform 0.5s ease, box-shadow 0.25s;
+  }
+  .link-card.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .link-card:hover {
+    box-shadow: 0 12px 36px rgba(245,158,11,0.2);
+    transform: translateY(-6px);
+  }
+  .link-card-photo {
+    width: 100%;
+    height: 180px;
+    background: linear-gradient(135deg, #E5E7EB, #D1D5DB);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9CA3AF;
+    font-size: 0.8rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .link-card-photo img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  .link-card-photo-label {
+    position: absolute;
+    top: 12px; left: 12px;
+    background: var(--gold);
+    color: white;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  .link-card-body {
+    padding: 1.4rem 1.6rem;
+  }
+  .link-card-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.5rem;
+  }
+  .link-card-text {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 1rem;
+  }
+  .link-card-arrow {
+    font-size: 0.8rem;
+    color: var(--gold-deep);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== ACCESS ===== */
+  #access { background: var(--white); }
+
+  .map-embed {
+    max-width: 900px;
+    margin: 0 auto 2.5rem;
+    background: #E5E7EB;
+    border-radius: 16px;
+    overflow: hidden;
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+  }
+  /* iframeのsrcが空のときはメッセージを表示 */
+  .map-embed iframe[src=""] {
+    display: none;
+  }
+  .map-embed:has(iframe[src=""]):after {
+    content: 'Google Maps を埋め込んでください';
+  }
+
+  .access-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1.5rem;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .access-card {
+    background: var(--cream);
+    border: 1px solid rgba(245,158,11,0.2);
+    border-radius: 16px;
+    padding: 1.6rem;
+  }
+  .access-icon {
+    font-size: 2rem;
+    margin-bottom: 0.8rem;
+    
+  }
+
+  .access-icon1{
+    width:20px;
+    height:auto;
+    padding:1px;
+  }
+
+  .access-icon2{
+    width:30px;
+    height:auto;
+
+  }
+  .access-title {
+    font-family: 'Noto Serif JP', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+    margin-bottom: 0.6rem;
+  }
+  .access-text {
+    font-size: 0.82rem;
+    color: #4B5563;
+    line-height: 1.8;
+  }
+  .access-time {
+    display: inline-block;
+    margin-top: 0.8rem;
+    background: var(--gold);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 3px 12px;
+    border-radius: 999px;
+  }
+
+  /* ===== FOOTER ===== */
+  footer {
+    background: var(--navy);
+    color: rgba(255,255,255,0.6);
+    text-align: center;
+    padding: 2.5rem 5%;
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+  }
+  .footer-nav {
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+    margin-bottom: 1.2rem;
+    flex-wrap: wrap;
+  }
+  .footer-nav a {
+    color: rgba(255,255,255,0.6);
+    text-decoration: none;
+    font-size: 0.8rem;
+    transition: color 0.2s;
+  }
+  .footer-nav a:hover { color: var(--gold-light); }
+
+  /* ===== SCROLL TOP ===== */
+  #back-top {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: var(--gold);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(245,158,11,0.4);
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.3s, transform 0.3s;
+    z-index: 200;
+  }
+  #back-top.show { opacity: 1; transform: translateY(0); }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 600px) {
+    nav { padding: 0 4%; }
+    .nav-links { gap: 1.2rem; }
+    section { padding: 60px 4%; }
+    .about-stats { gap: 2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-up, .link-card { transition: none !important; opacity: 1 !important; transform: none !important; }
+    .hero-slide { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="miyajima_lp_index.html">宮島 ×1人旅</a>
+  <ul class="nav-links">
+    <li><a href="miyajima_lp_index.html">TOP</a></li>
+    <li><a href="miyajima_lp_play.html" class="current">見る</a></li>
+    <li><a href="miyajima_lp_food.html">食べる</a></li>
+    <li><a href="miyajima_lp_modelcourse.html">モデルコース</a></li>
+  </ul>
+</nav>
+
+<!-- HERO SLIDER -->
+<section class="hero" id="hero" aria-label="ヒーロー画像スライダー">
+  <div class="hero-slide slide-1 active" style="background-image: url('./image/misen.jpg')"></div>
+  <div class="hero-slide slide-2" style="background-image: url('./image/itsukushima.JPG')"></div>
+  <div class="hero-slide slide-3" style="background-image: url('./image/miyajimatori.JPG')"></div>
+  <div class="hero-slide slide-4" style="background-image: url('./image/anagomeshi.JPG')"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Solo Travel Guide</p>
+    <h1 class="hero-title"><span>「わたし」のための</span><br>宮島一人旅。</h1>
+    <p class="hero-sub">世界遺産の島を、じっくり一人で味わう。</p>
+    <a href="#contents" class="hero-btn">旅をはじめる</a>
+  </div>
+  <button class="slider-arrow prev" aria-label="前のスライド">&#8249;</button>
+  <button class="slider-arrow next" aria-label="次のスライド">&#8250;</button>
+  <div class="slider-dots">
+    <div class="dot active" data-index="0"></div>
+    <div class="dot" data-index="1"></div>
+    <div class="dot" data-index="2"></div>
+    <div class="dot" data-index="3"></div>
+  </div>
+</section>
+
+<!-- SVG WAVE -->
+<svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" style="display:block;background:#FFFBEB;margin-top:-1px">
+  <path d="M0,30 C360,60 1080,0 1440,30 L1440,0 L0,0 Z" fill="#ffffff"/>
+</svg>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="section-label fade-up">About Miyajima</p>
+  <h2 class="section-title fade-up">宮島とは</h2>
+  <p class="about-body fade-up">
+    広島湾に浮かぶ小さな島、宮島。<br>
+    古くから「神の島」として崇められ、島全体が世界遺産。<br>
+    海に浮かぶ大鳥居、弥山の絶景、瀬戸内の恵みが詰まったグルメ。<br>
+    一人旅だからこそ、自分のペースでじっくり味わえる、そんな場所だ。
+  </p>
+  <div class="about-stats fade-up">
+    <div class="stat">
+      <div class="stat-num">半日<span style="font-size:1.1rem"></span></div>
+      <div class="stat-label">滞在時間</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">150<span style="font-size:1.1rem">分</span></div>
+      <div class="stat-label">弥山ハイキング</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">1400<span style="font-size:1rem">年</span></div>
+      <div class="stat-label">島の歴史</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">60<span style="font-size:1.1rem">分</span></div>
+      <div class="stat-label">広島駅から</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENTS LINK CARDS -->
+<section id="contents">
+  <p class="section-label fade-up">Contents</p>
+  <h2 class="section-title fade-up">旅のコンテンツ</h2>
+  <div class="card-grid">
+
+    <a href="miyajima_lp_play.html" class="link-card">
+      <div class="link-card-photo">
+        <img src=./image/miyajimadeer.JPG>
+      
+        <span class="link-card-photo-label">SIGHTSEEING</span>
+      </div>
+      <div class="link-card-body">
+        <div class="link-card-title">見る</div>
+        <p class="link-card-text">厳島神社・弥山・紅葉谷公園など、宮島を<br>代表する絶景スポットを紹介。</p>
+        <span class="link-card-arrow">詳しく見る →</span>
+      </div>
+    </a>
+
+    <a href="miyajima_lp_food.html" class="link-card">
+      <div class="link-card-photo">
+        <img src=./image/oyster.jpg>
+        <span class="link-card-photo-label">GOURMET</span>
+      </div>
+      <div class="link-card-body">
+        <div class="link-card-title">食べる</div>
+        <p class="link-card-text">あなごめし・牡蠣・もみじ饅頭など、島の<br>恵みが詰まった宮島名物を紹介。</p>
+        <span class="link-card-arrow">詳しく見る →</span>
+      </div>
+    </a>
+
+    <a href="miyajima_lp_modelcourse.html" class="link-card">
+      <div class="link-card-photo">
+        <img src=./image/misen.jpg>
+        <span class="link-card-photo-label">MODEL COURSE</span>
+      </div>
+      <div class="link-card-body">
+        <div class="link-card-title">モデルコース</div>
+        <p class="link-card-text">体力・時間・目的に合わせて選べる3つの<br>プランを用意しました。</p>
+        <span class="link-card-arrow">コースを見る →</span>
+      </div>
+    </a>
+
+  </div>
+</section>
+
+<!-- ACCESS -->
+<section id="access">
+  <p class="section-label fade-up">Access</p>
+  <h2 class="section-title fade-up">アクセス</h2>
+  <!-- Google Maps iframe -->
+  <!-- 埋め込むときは下の src="" に Google Maps の埋め込みURLを貼り付けてください -->
+  <!-- Google Maps → 共有 → 地図を埋め込む → HTMLをコピー → srcの中身だけ貼る -->
+  <div class="map-embed fade-up">
+    <iframe
+      src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d74541.57590936538!2d132.35197618404752!3d34.3427566136073!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e0!3m2!1sja!2sjp!4v1785045059729!5m2!1sja!2sjp" 
+      width="100%"
+      height="500"
+      style="border:0; border-radius:16px; display:block;"
+      allowfullscreen=""
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+
+  <div class="access-grid">
+
+    <div class="access-card fade-up">
+      <div class="access-icon">
+        <img class="access-icon1" src="./image/icon/trainicon.png">
+      </div>
+      <div class="access-title">電車でのアクセス</div>
+      <p class="access-text">
+        JR広島駅から山陽本線で宮島口駅へ。<br>
+        または広島電鉄（路面電車）で宮島口駅まで。
+      </p>
+      <span class="access-time">広島駅から約30分</span>
+    </div>
+
+    <div class="access-card fade-up">
+      <div class="access-icon">
+        <img class="access-icon2" src="./image/icon/shipicon.png">
+      </div>
+      <div class="access-title">フェリーでのアクセス</div>
+      <p class="access-text">
+        宮島口桟橋からJR西日本宮島フェリーまたは宮島松大汽船が運航。<br>
+        本数が多く、ほぼ待ち時間なく乗船できる。
+      </p>
+      <span class="access-time">宮島口から約10分</span>
+    </div>
+
+    <div class="access-card fade-up">
+      <div class="access-icon">
+        <img class="access-icon2" src="./image/icon/caricon.png">
+      </div>
+      <div class="access-title">車でのアクセス</div>
+      <p class="access-text">
+        山陽自動車道「廿日市IC」から宮島口へ。<br>
+        島内に車の乗り入れはできないため、宮島口周辺の駐車場を利用。
+      </p>
+      <span class="access-time">廿日市ICから約10分</span>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <nav class="footer-nav">
+    <a href="index.html">TOP</a>
+    <a href="miru.html">見る</a>
+    <a href="taberu.html">食べる</a>
+    <a href="index.html#model-course">モデルコース</a>
+    <a href="#access">アクセス</a>
+  </nav>
+  <p>Copyright &copy; 2026 宮島 ×1人旅　All Rights Reserved.</p>
+</footer>
+
+<button id="back-top" aria-label="ページトップへ戻る">↑</button>
+
+<script>
+// ============================
+// 1. HERO SLIDER（10秒ごと切替）
+// ============================
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.dot');
+let current = 0;
+let sliderTimer;
+
+function goToSlide(n) {
+  slides[current].classList.remove('active');
+  dots[current].classList.remove('active');
+  current = (n + slides.length) % slides.length;
+  slides[current].classList.add('active');
+  dots[current].classList.add('active');
+}
+function startSlider() {
+  sliderTimer = setInterval(() => goToSlide(current + 1), 10000);
+}
+
+document.querySelector('.prev').addEventListener('click', () => { clearInterval(sliderTimer); goToSlide(current - 1); startSlider(); });
+document.querySelector('.next').addEventListener('click', () => { clearInterval(sliderTimer); goToSlide(current + 1); startSlider(); });
+dots.forEach(dot => {
+  dot.addEventListener('click', () => { clearInterval(sliderTimer); goToSlide(parseInt(dot.dataset.index)); startSlider(); });
+});
+startSlider();
+
+// ============================
+// 2. FADE-UP ON LOAD（ヒーロー）
+// ============================
+document.querySelectorAll('.hero-content *').forEach((el, i) => {
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(20px)';
+  el.style.transition = `opacity 0.7s ease ${0.3 + i * 0.15}s, transform 0.7s ease ${0.3 + i * 0.15}s`;
+});
+
+setTimeout(() => {
+  document.querySelectorAll('.hero-content *').forEach(el => {
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  });
+}, 100);
+
+// ============================
+// 3. SCROLL REVEAL
+// ============================
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add('visible'); observer.unobserve(entry.target); }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.fade-up').forEach(el => observer.observe(el));
+
+// リンクカードのスクロールリビール
+const cardObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) { entry.target.classList.add('revealed'); cardObserver.unobserve(entry.target); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.link-card').forEach((card, i) => {
+  card.style.transitionDelay = `${i * 0.1}s`;
+  cardObserver.observe(card);
+});
+
+// ============================
+// 4. BACK TO TOP
+// ============================
+const backTop = document.getElementById('back-top');
+window.addEventListener('scroll', () => { backTop.classList.toggle('show', window.scrollY > 400); });
+backTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+</script>
+</body>
+</html>
